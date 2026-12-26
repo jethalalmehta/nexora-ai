@@ -1,7 +1,6 @@
 import React from 'react';
-import { Clock, ArrowRight, CheckCircle2, ExternalLink } from 'lucide-react';
+import { ArrowRight, Clock, ExternalLink } from 'lucide-react';
 import { Opportunity } from '../types';
-import { MatchRing } from './MatchRing';
 import { EligibilityBadge } from './EligibilityBadge';
 
 interface OpportunityCardProps {
@@ -14,138 +13,93 @@ interface OpportunityCardProps {
 export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   opportunity,
   onSelect,
-  onPrepare,
   onApply,
 }) => {
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      onSelect(opportunity);
-    }
-  };
-
-  const isEligibleOrBorderline = opportunity.eligibility.status === 'eligible' || opportunity.eligibility.status === 'borderline';
+  const isEligibleOrBorderline =
+    opportunity.eligibility.status === 'eligible' ||
+    opportunity.eligibility.status === 'borderline';
 
   return (
     <div
       role="button"
       tabIndex={0}
       onClick={() => onSelect(opportunity)}
-      onKeyDown={handleKeyDown}
-      aria-label={`${opportunity.role} at ${opportunity.company}. ${opportunity.matchScore}% match.`}
-      className="group relative bg-[#f1ebff] hover:bg-[#ebe5fa] border border-[#d1c8ff] hover:border-[#6257A5] rounded-2xl p-5 sm:p-6 transition-all duration-200 nexora-card-lift cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7568D8]"
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect(opportunity);
+        }
+      }}
+      className="group bg-white border border-[#E8EAF0] hover:border-[#CBD5E1] rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5 cursor-pointer nexora-card-lift"
     >
-      <div>
-        {/* Top Header: Company + Circular Match Score */}
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            {/* Hierarchy Level 1: Company */}
-            <span className="text-xs font-bold uppercase tracking-wider text-[#5f5888] block truncate">
+      <div className="space-y-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-[12px] font-medium text-[#64748B] truncate">
               {opportunity.company}
-            </span>
-
-            {/* Hierarchy Level 2: Job title */}
-            <h3 className="text-lg sm:text-xl font-bold text-[#09090D] group-hover:text-[#170065] transition-colors leading-tight mt-1 truncate">
+            </div>
+            <h3 className="text-[17px] font-semibold text-[#111827] mt-0.5 truncate group-hover:text-[#6D4AFF] transition-colors">
               {opportunity.role}
             </h3>
-
-            {/* Sub-meta: Compensation & Type */}
-            <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-[#47464b] font-medium font-mono-code">
-              <span className="text-[#09090D] font-bold">{opportunity.ctc}</span>
-              <span>·</span>
-              <span>{opportunity.type}</span>
-              <span>·</span>
-              <span>{opportunity.location}</span>
-            </div>
           </div>
-
-          {/* Hierarchy Level 3: Match percentage with circular progress ring */}
-          <div className="shrink-0 bg-white/70 p-1.5 rounded-full border border-[#d1c8ff]/60 shadow-xs">
-            <MatchRing score={opportunity.matchScore} size="md" />
-          </div>
+          <span className="text-[12px] font-mono-code font-medium text-[#6D4AFF] shrink-0">
+            {opportunity.matchScore}%
+          </span>
         </div>
 
-        {/* Hierarchy Level 4: Eligibility */}
-        <div className="mt-4 pt-3 border-t border-[#d1c8ff]/60">
-          <EligibilityBadge eligibility={opportunity.eligibility} showDetails={true} />
-        </div>
-
-        {/* Hierarchy Level 5: Deadline */}
-        <div className="mt-3 flex items-center gap-1.5 text-xs text-[#5f5888] font-medium">
-          <Clock className="w-3.5 h-3.5 text-[#5f5888] shrink-0" />
-          <span className={opportunity.deadlineDays <= 2 ? 'font-bold text-[#ba1a1a]' : ''}>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[#64748B]">
+          <span className="font-medium text-[#111827]">{opportunity.ctc}</span>
+          <span>·</span>
+          <span>{opportunity.type}</span>
+          <span>·</span>
+          <span className={`inline-flex items-center gap-1 ${opportunity.deadlineDays !== null && opportunity.deadlineDays <= 2 ? 'text-[#DC2626] font-medium' : ''}`}>
+            <Clock className="w-3.5 h-3.5" />
             {opportunity.deadline}
           </span>
-          {opportunity.applied && (
-            <>
-              <span>·</span>
-              <span className="inline-flex items-center gap-1 text-[#170065] font-semibold">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#10b981]" />
-                Applied
-              </span>
-            </>
-          )}
         </div>
 
-        {/* Hierarchy Level 6: Important requirements */}
-        <div className="mt-3">
-          <div className="text-[11px] font-semibold text-[#78767b] uppercase tracking-wider mb-1">
-            Requirements
-          </div>
-          <div className="text-xs font-medium text-[#1c1a28] flex flex-wrap items-center gap-x-2 gap-y-1">
-            {opportunity.skills.map((skill, idx) => (
-              <React.Fragment key={skill}>
-                <span className="font-mono-code text-[12px] text-[#23212E]">{skill}</span>
-                {idx < opportunity.skills.length - 1 && (
-                  <span className="text-[#968DC8]" aria-hidden="true">·</span>
-                )}
-              </React.Fragment>
-            ))}
-          </div>
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <EligibilityBadge eligibility={opportunity.eligibility} showDetails={false} />
+          {opportunity.applicationStatus && (
+            <span className="text-[12px] text-[#64748B]">
+              · {opportunity.applicationStatus}
+            </span>
+          )}
         </div>
       </div>
 
-      {/* Hierarchy Level 7: Primary Action */}
-      <div className="mt-5 pt-4 border-t border-[#d1c8ff]/60 flex flex-wrap items-center justify-between gap-2">
+      <div className="pt-4 border-t border-[#E8EAF0] flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             onSelect(opportunity);
           }}
-          className="text-xs font-bold text-[#09090D] group-hover:text-[#170065] inline-flex items-center gap-1 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#7568D8] rounded"
+          className="text-[13px] font-medium text-[#111827] group-hover:text-[#6D4AFF] inline-flex items-center gap-1 transition-colors"
         >
           <span>View details</span>
-          <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+          <ArrowRight className="w-3.5 h-3.5" />
         </button>
 
-        <div className="flex items-center gap-1.5">
-          {onApply && isEligibleOrBorderline && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onApply(opportunity);
-              }}
-              className="px-3 py-1.5 text-xs font-bold rounded-lg bg-[#170065] hover:bg-[#1f057e] text-white nexora-btn-press transition-colors shadow-xs inline-flex items-center gap-1"
-              title="Open official application portal and record as Applied"
-            >
-              <span>{opportunity.applied ? 'Re-apply' : 'APPLY NOW'}</span>
-              <ExternalLink className="w-3 h-3 text-[#C7BFEA]" />
-            </button>
-          )}
-
+        {onApply && isEligibleOrBorderline && (
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              onPrepare(opportunity);
+              onApply(opportunity);
             }}
-            className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#09090D] text-[#E3E0F2] hover:bg-[#1b1b1f] nexora-btn-press transition-colors shadow-xs"
+            className="text-[13px] font-medium text-[#6D4AFF] hover:text-[#5B3DE0] inline-flex items-center gap-1"
           >
-            Grill Prep
+            <span>
+              {opportunity.applied
+                ? 'Portal'
+                : opportunity.applicationStatus === 'Application Opened'
+                ? 'Resume'
+                : 'Apply'}
+            </span>
+            <ExternalLink className="w-3 h-3" />
           </button>
-        </div>
+        )}
       </div>
     </div>
   );

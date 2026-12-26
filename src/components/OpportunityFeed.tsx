@@ -41,7 +41,7 @@ export const OpportunityFeed: React.FC<OpportunityFeedProps> = ({
         return opp.eligibility.status === 'eligible';
       }
       if (filterType === 'closing_soon') {
-        return opp.deadlineDays <= 3;
+        return opp.deadlineDays !== null && opp.deadlineDays <= 3;
       }
       if (filterType === 'internship') {
         return opp.type.toLowerCase().includes('intern');
@@ -56,25 +56,16 @@ export const OpportunityFeed: React.FC<OpportunityFeedProps> = ({
   const eligibleCount = opportunities.filter((o) => o.eligibility.status === 'eligible').length;
 
   return (
-    <section className="py-8 sm:py-12 bg-[#fcf8ff] nexora-page-transition">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-12 sm:py-16 bg-[#F8F9FC] nexora-page-transition">
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-bold text-[#5f5888] uppercase tracking-wider">
-                Live Placement Drive
-              </span>
-              <span className="text-xs text-[#78767b]">·</span>
-              <span className="text-xs font-semibold text-[#170065] bg-[#e5deff] px-2 py-0.5 rounded-full">
-                {eligibleCount} of {opportunities.length} Eligible
-              </span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-[#09090D] tracking-tight">
-              Opportunities matching your profile
+            <h2 className="text-[24px] sm:text-[28px] font-semibold text-[#111827] tracking-tight">
+              Opportunities
             </h2>
-            <p className="text-sm text-[#47464b] mt-1">
-              Cutoffs, eligibility and deadline countdown calculated in real time.
+            <p className="text-[14px] text-[#64748B] mt-1">
+              {eligibleCount} of {opportunities.length} eligible based on your profile.
             </p>
           </div>
 
@@ -82,32 +73,31 @@ export const OpportunityFeed: React.FC<OpportunityFeedProps> = ({
             <button
               type="button"
               onClick={onSearchCompanies}
-              className="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2.5 bg-[#09090D] hover:bg-[#1b1b1f] text-[#E3E0F2] text-xs font-bold rounded-lg nexora-btn-press shadow-xs transition-colors"
+              className="self-start md:self-auto h-10 px-4 inline-flex items-center gap-2 bg-white hover:bg-[#F3F4F8] text-[#111827] border border-[#E8EAF0] text-[13px] font-medium rounded-[10px] nexora-btn-press"
             >
-              <Building2 className="w-4 h-4 text-[#7568D8]" />
-              <span>Search All Companies & Cutoffs</span>
+              <Building2 className="w-4 h-4 text-[#64748B]" />
+              <span>Company directory</span>
             </button>
           )}
         </div>
 
         {/* Search & Filter Toolbar */}
-        <div className="bg-[#f1ebff] p-3 sm:p-4 rounded-xl border border-[#e5e0f4] mb-8 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between shadow-xs">
-          {/* Search Input */}
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#78767b]" />
+        <div className="mb-8 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          <div className="relative flex-1 max-w-md">
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search company (e.g. Microsoft), role, or skill (e.g. Python, SQL)..."
-              className="w-full pl-10 pr-16 py-2 text-xs font-medium bg-white border border-[#c8c5cb] focus:border-[#09090D] focus:ring-1 focus:ring-[#09090D] rounded-lg outline-none transition-all placeholder:text-[#78767b]"
+              placeholder="Search company, role, or skill..."
+              className="w-full h-10 pl-10 pr-14 text-[14px] bg-white border border-[#E8EAF0] focus:border-[#6D4AFF] rounded-[10px] outline-none placeholder:text-[#94A3B8]"
               aria-label="Filter opportunities by keyword"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#5f5888] hover:text-[#09090D] px-2 py-0.5 rounded hover:bg-[#e5deff] transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] font-medium text-[#64748B] hover:text-[#111827]"
                 aria-label="Clear search filter"
               >
                 Clear
@@ -115,68 +105,28 @@ export const OpportunityFeed: React.FC<OpportunityFeedProps> = ({
             )}
           </div>
 
-          {/* Segmented Filter Buttons */}
           <div className="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0" role="tablist" aria-label="Opportunity filters">
-            <button
-              role="tab"
-              aria-selected={filterType === 'all'}
-              onClick={() => setFilterType('all')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition-colors nexora-btn-press ${
-                filterType === 'all'
-                  ? 'bg-[#09090D] text-[#E3E0F2] shadow-xs'
-                  : 'bg-white text-[#47464b] hover:text-[#09090D] border border-[#c8c5cb]'
-              }`}
-            >
-              All ({opportunities.length})
-            </button>
-            <button
-              role="tab"
-              aria-selected={filterType === 'eligible'}
-              onClick={() => setFilterType('eligible')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition-colors nexora-btn-press ${
-                filterType === 'eligible'
-                  ? 'bg-[#09090D] text-[#E3E0F2] shadow-xs'
-                  : 'bg-white text-[#47464b] hover:text-[#09090D] border border-[#c8c5cb]'
-              }`}
-            >
-              ✓ Eligible ({eligibleCount})
-            </button>
-            <button
-              role="tab"
-              aria-selected={filterType === 'closing_soon'}
-              onClick={() => setFilterType('closing_soon')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition-colors nexora-btn-press ${
-                filterType === 'closing_soon'
-                  ? 'bg-[#09090D] text-[#E3E0F2] shadow-xs'
-                  : 'bg-white text-[#47464b] hover:text-[#09090D] border border-[#c8c5cb]'
-              }`}
-            >
-              Closing Soon (≤3d)
-            </button>
-            <button
-              role="tab"
-              aria-selected={filterType === 'internship'}
-              onClick={() => setFilterType('internship')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition-colors nexora-btn-press ${
-                filterType === 'internship'
-                  ? 'bg-[#09090D] text-[#E3E0F2] shadow-xs'
-                  : 'bg-white text-[#47464b] hover:text-[#09090D] border border-[#c8c5cb]'
-              }`}
-            >
-              Internships
-            </button>
-            <button
-              role="tab"
-              aria-selected={filterType === 'fulltime'}
-              onClick={() => setFilterType('fulltime')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition-colors nexora-btn-press ${
-                filterType === 'fulltime'
-                  ? 'bg-[#09090D] text-[#E3E0F2] shadow-xs'
-                  : 'bg-white text-[#47464b] hover:text-[#09090D] border border-[#c8c5cb]'
-              }`}
-            >
-              Full-time
-            </button>
+            {[
+              { id: 'all', label: `All (${opportunities.length})` },
+              { id: 'eligible', label: `Eligible (${eligibleCount})` },
+              { id: 'closing_soon', label: 'Closing soon' },
+              { id: 'internship', label: 'Internships' },
+              { id: 'fulltime', label: 'Full-time' },
+            ].map((f) => (
+              <button
+                key={f.id}
+                role="tab"
+                aria-selected={filterType === f.id}
+                onClick={() => setFilterType(f.id as any)}
+                className={`h-9 px-3 text-[13px] font-medium rounded-lg whitespace-nowrap transition-colors ${
+                  filterType === f.id
+                    ? 'bg-[#F1EEFF] text-[#6D4AFF]'
+                    : 'text-[#64748B] hover:text-[#111827] hover:bg-white'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
           </div>
         </div>
 
