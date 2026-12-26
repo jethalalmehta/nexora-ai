@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://team-39-ideathon-2-0.vercel.app/"><strong>Live Demo</strong></a> ·
+  <a href="https://nexora-placement.vercel.app/"><strong>Live Demo</strong></a> ·
   <a href="https://github.com/jethalalmehta/nexora-ai"><strong>GitHub Repository</strong></a> ·
   <a href="./ARCHITECTURE.md">Architecture</a> ·
   <a href="./DEMO_SCRIPT.md">Demo Script</a>
@@ -20,11 +20,9 @@
 
 ## Live Demo
 
-**https://team-39-ideathon-2-0.vercel.app/**
+**https://nexora-placement.vercel.app/**
 
 Open the website directly in any modern browser — **no installation, no localhost server, no login, and no API keys required.**
-
-> *Domain note: The repository has been renamed to `jethalalmehta/nexora-ai`. The link above reflects the currently verified live Vercel deployment; once the Vercel project rename to `nexora-ai` is completed, `https://nexora-ai.vercel.app/` will replace it.*
 
 ---
 
