@@ -10,56 +10,59 @@ export const EligibilityBadge: React.FC<EligibilityBadgeProps> = ({
   eligibility,
   showDetails = true,
 }) => {
-  const { status, reasons, minCgpa, userCgpa, backlogsAllowed, hasActiveBacklogs } = eligibility;
+  const { status, reasons, missingFields, minCgpa, userCgpa } = eligibility;
 
   if (status === 'eligible') {
     return (
-      <div className="flex flex-col gap-1">
-        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#170065] bg-[#e5deff] border border-[#c8c0f7] px-2.5 py-1 rounded-md w-fit">
-          <span className="font-bold">✓</span>
-          <span>Eligible</span>
-        </div>
-      </div>
+      <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#16845B] bg-[#ECFDF5] px-2.5 py-0.5 rounded-full w-fit">
+        <span className="w-1.5 h-1.5 rounded-full bg-[#16845B]" />
+        Eligible
+      </span>
     );
   }
 
   if (status === 'borderline') {
     return (
-      <div className="flex flex-col gap-1.5">
-        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#585281] bg-[#f1ebff] border border-[#d1c8ff] px-2.5 py-1 rounded-md w-fit">
-          <span className="font-bold">⚠</span>
-          <span>Borderline</span>
-        </div>
+      <div className="space-y-1">
+        <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#B7791F] bg-[#FEFCE8] px-2.5 py-0.5 rounded-full w-fit">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#B7791F]" />
+          Borderline
+        </span>
         {showDetails && (
-          <p className="text-[12px] text-[#5f5888] leading-tight font-medium">
-            CGPA near cutoff ({userCgpa} vs min {minCgpa}). Apply early.
+          <p className="text-[12px] text-[#64748B]">
+            CGPA {userCgpa ?? 'N/A'} near min {minCgpa ?? 'N/A'}
           </p>
         )}
       </div>
     );
   }
 
-  // Not eligible - ONLY show actual failed reasons
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#93000a] bg-[#ffdad6] border border-[#ba1a1a]/20 px-2.5 py-1 rounded-md w-fit">
-        <span className="font-bold">✕</span>
-        <span>Not eligible</span>
+  if (status === 'needs_verification') {
+    return (
+      <div className="space-y-1">
+        <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#475569] bg-[#F1F5F9] px-2.5 py-0.5 rounded-full w-fit">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#64748B]" />
+          Needs verification
+        </span>
+        {showDetails && (missingFields?.length || reasons?.length) ? (
+          <p className="text-[12px] text-[#64748B]">
+            Missing: {(missingFields && missingFields.length ? missingFields : reasons).slice(0, 2).join(', ')}
+          </p>
+        ) : null}
       </div>
-      {showDetails && (
-        <div className="text-[12px] text-[#93000a] bg-[#fff5f5] border-l-2 border-[#ba1a1a] px-2 py-1 rounded-r-md leading-snug space-y-0.5">
-          {reasons && reasons.length > 0 ? (
-            reasons.map((reason, i) => (
-              <div key={i} className="font-medium">
-                {reason}
-              </div>
-            ))
-          ) : (
-            <div className="font-medium">
-              ✕ CGPA: {userCgpa} &lt; {minCgpa} (Minimum {minCgpa} required)
-            </div>
-          )}
-        </div>
+    );
+  }
+
+  return (
+    <div className="space-y-1">
+      <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#DC2626] bg-[#FEF2F2] px-2.5 py-0.5 rounded-full w-fit">
+        <span className="w-1.5 h-1.5 rounded-full bg-[#DC2626]" />
+        Not eligible
+      </span>
+      {showDetails && reasons && reasons.length > 0 && (
+        <p className="text-[12px] text-[#DC2626]/90 leading-snug">
+          {reasons[0].replace(/^✕\s*/, '')}
+        </p>
       )}
     </div>
   );

@@ -131,21 +131,15 @@ export const CompanySearchPage: React.FC<CompanySearchPageProps> = ({
   }, [activeCompany, selectedRoleId]);
 
   return (
-    <section className="py-8 sm:py-12 bg-[#fcf8ff] nexora-page-transition">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-10 sm:py-12 bg-[#F8F9FC] nexora-page-transition">
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* Header */}
         <div className="mb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#e5deff] border border-[#c8c0f7] rounded-full text-xs font-semibold text-[#170065] mb-2">
-            <Building2 className="w-3.5 h-3.5" />
-            <span>Campus Company Directory</span>
-            <span className="text-[#8174e5]">·</span>
-            <span>Instant Cutoff Verification</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-[#09090D] tracking-tight">
-            Search Companies & Check Eligibility
+          <h1 className="text-[28px] sm:text-[32px] font-semibold text-[#111827] tracking-tight">
+            Companies
           </h1>
-          <p className="text-sm sm:text-base text-[#47464b] mt-1 max-w-2xl">
-            Explore company openings without pasting circulars. Eligibility is calculated directly from your saved profile ({student.cgpa} CGPA, {student.branch}).
+          <p className="text-[14px] text-[#64748B] mt-1 max-w-2xl">
+            Check exact branch and CGPA cutoffs against your profile ({student.cgpa} CGPA · {student.branch}).
           </p>
         </div>
 
@@ -480,9 +474,9 @@ export const CompanySearchPage: React.FC<CompanySearchPageProps> = ({
                                 type="button"
                                 onClick={() => onApplyRole(role)}
                                 className="px-3.5 py-2 text-xs font-bold rounded-lg bg-[#170065] hover:bg-[#1f057e] text-white nexora-btn-press transition-colors shadow-xs inline-flex items-center gap-1.5"
-                                title="Open official career page & record as Applied"
+                                title="Open official career portal (marked as Application Opened until you confirm submission)"
                               >
-                                <span>APPLY NOW</span>
+                                <span>OPEN PORTAL</span>
                                 <ExternalLink className="w-3.5 h-3.5 text-[#C7BFEA]" />
                               </button>
                             )}

@@ -3,12 +3,15 @@ import { Opportunity, StudentProfile, ResumeGap, InterviewMCQ } from '../types';
 import { sampleGapsForRole, getMcqsForOpportunity } from '../data/mockData';
 import { FileText, ShieldAlert, Sparkles, ChevronDown, CheckCircle2, XCircle, ArrowRight, RefreshCw, Award, AlertTriangle, RotateCcw, LineChart, Timer } from 'lucide-react';
 
+import { ResumeIntelligencePanel } from './agent/ResumeIntelligencePanel';
+
 interface ResumeGrillProps {
   opportunities: Opportunity[];
   selectedOpportunity: Opportunity | null;
   onSelectOpportunity: (opp: Opportunity) => void;
   student: StudentProfile;
   onNavigateProgress?: (subtab?: 'applications' | 'interviews' | 'offers' | 'rejections') => void;
+  onToast?: (msg: string) => void;
 }
 
 export const ResumeGrill: React.FC<ResumeGrillProps> = ({
@@ -17,6 +20,7 @@ export const ResumeGrill: React.FC<ResumeGrillProps> = ({
   onSelectOpportunity,
   student,
   onNavigateProgress,
+  onToast,
 }) => {
   const currentOpp = selectedOpportunity || opportunities[0];
 
@@ -29,7 +33,7 @@ export const ResumeGrill: React.FC<ResumeGrillProps> = ({
   const [isDrillCompleted, setIsDrillCompleted] = useState(false);
   const [isSimulatingAnalysis, setIsSimulatingAnalysis] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const questionArenaRef = useRef<HTMLDivElement>(null);
 
   // Reset question state when selected opportunity changes
@@ -60,7 +64,29 @@ export const ResumeGrill: React.FC<ResumeGrillProps> = ({
     return `${mins}m ${rem < 10 ? '0' : ''}${rem}s`;
   };
 
-  const gaps: ResumeGap[] = sampleGapsForRole.default;
+  const gaps: ResumeGap[] = useMemo(() => {
+    const reqSkills = currentOpp.skills || [];
+    if (reqSkills.length === 0) return sampleGapsForRole.default;
+    const studentSkillsLower = (student.skills || []).map((s) => s.toLowerCase());
+    const missing = reqSkills.filter(
+      (rs) => !studentSkillsLower.some((st) => st.includes(rs.toLowerCase()) || rs.toLowerCase().includes(st))
+    );
+    const derived: ResumeGap[] = reqSkills.slice(0, 3).map((skill, idx) => {
+      const isMissing = missing.includes(skill);
+      return {
+        id: `dyn-gap-${currentOpp.id}-${idx}`,
+        area: isMissing ? `${skill} (Not listed in profile)` : `${skill} Depth & Interview Defense`,
+        severity: isMissing ? 'high' : 'medium',
+        description: isMissing
+          ? `${currentOpp.company} lists "${skill}" as a required skill for ${currentOpp.role}, but it does not appear in your profile skills.`
+          : `You list "${skill}" in your profile — prepare to defend concrete trade-offs, edge cases, and complexity for ${currentOpp.company}.`,
+        recommendation: isMissing
+          ? `Practice ${skill} fundamentals before claiming it on your resume.`
+          : `Run targeted ${skill} MCQs and prepare one real project example using ${skill}.`,
+      };
+    });
+    return derived.length > 0 ? derived : sampleGapsForRole.default;
+  }, [currentOpp, student.skills]);
   const activeQuestion = mcqs[activeQuestionIdx] || mcqs[0];
   const userAnswerForActive = selectedAnswers[activeQuestion.id];
   const isAnswered = userAnswerForActive !== undefined;
@@ -155,11 +181,11 @@ export const ResumeGrill: React.FC<ResumeGrillProps> = ({
   };
 
   const handleSimulateResumeReanalysis = () => {
-    if (isSimulatingAnalysis) return;
-    setIsSimulatingAnalysis(true);
-    setTimeout(() => {
-      setIsSimulatingAnalysis(false);
-    }, 600);
+    setSelectedAnswers({});
+    setActiveQuestionIdx(0);
+    setIsDrillCompleted(false);
+    setElapsedSeconds(0);
+    onToast?.(`Reset ${currentOpp.company} MCQ drill.`);
   };
 
   const handleSelectQuestion = (idx: number) => {
@@ -170,20 +196,15 @@ export const ResumeGrill: React.FC<ResumeGrillProps> = ({
   };
 
   return (
-    <section className="py-8 sm:py-12 bg-[#fcf8ff] nexora-page-transition">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-10 sm:py-12 bg-[#F8F9FC] nexora-page-transition">
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* Section Header */}
         <div className="mb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#e5deff] border border-[#c8c0f7] rounded-full text-xs font-semibold text-[#170065] mb-2">
-            <span>Interview Prep</span>
-            <span className="text-[#8174e5]">·</span>
-            <span>MCQ Drill Engine</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-[#09090D] tracking-tight">
-            Prepare for this job.
+          <h1 className="text-[28px] sm:text-[32px] font-semibold text-[#111827] tracking-tight">
+            Resume & prep
           </h1>
-          <p className="text-sm sm:text-base text-[#47464b] mt-1 max-w-2xl">
-            Tailored 4-option technical MCQs testing the exact concepts {currentOpp.company} evaluates for {currentOpp.role}, mapped against your resume stack.
+          <p className="text-[14px] text-[#64748B] mt-1 max-w-2xl">
+            Compare your resume locally against {currentOpp.company} ({currentOpp.role}) and practice targeted MCQs.
           </p>
         </div>
 
@@ -280,6 +301,13 @@ export const ResumeGrill: React.FC<ResumeGrillProps> = ({
             </div>
           </div>
         </div>
+
+        {/* RESUME INTELLIGENCE AGENT */}
+        <ResumeIntelligencePanel
+          opportunity={currentOpp}
+          student={student}
+          onToast={onToast}
+        />
 
         {/* SECTION 1: THE 3 BIGGEST GAPS */}
         <div className="mb-12">

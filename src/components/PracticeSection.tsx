@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { PracticeMCQ, PracticeTopic, PracticeDifficulty, PracticeQuestionType } from '../types';
+import { PracticeMCQ, PracticeTopic, PracticeDifficulty, PracticeQuestionType, PracticeHistoryEntry } from '../types';
 import { practiceQuestionBank } from '../data/mockData';
 import {
   Brain,
@@ -25,6 +25,7 @@ import {
 interface PracticeSectionProps {
   initialTopic?: PracticeTopic;
   onNavigateToCompany?: () => void;
+  onPracticeCompleted?: (entry: PracticeHistoryEntry) => void;
 }
 
 const TOPICS: PracticeTopic[] = [
@@ -50,6 +51,7 @@ const QUESTION_TYPES: PracticeQuestionType[] = ['Practice', 'PYQ'];
 export const PracticeSection: React.FC<PracticeSectionProps> = ({
   initialTopic,
   onNavigateToCompany,
+  onPracticeCompleted,
 }) => {
   const [selectedTopic, setSelectedTopic] = useState<PracticeTopic | 'All'>(initialTopic || 'All');
   const [selectedDifficulty, setSelectedDifficulty] = useState<PracticeDifficulty | 'All'>('All');
@@ -63,7 +65,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
   // Timer state
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [isTimerRunning, setIsTimerRunning] = useState(true);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // When initialTopic prop changes from outside (e.g. from Today's Placement click)
   useEffect(() => {
@@ -199,23 +201,30 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
   const handleFinishQuiz = () => {
     setIsQuizSubmitted(true);
     setIsTimerRunning(false);
+    const entry: PracticeHistoryEntry = {
+      id: `prac-${Date.now()}`,
+      date: new Date().toISOString(),
+      score: quizResults.score,
+      total: quizResults.total,
+      attempted: quizResults.attempted,
+      accuracy: quizResults.accuracy,
+      correct: quizResults.correct,
+      incorrect: quizResults.incorrect,
+      elapsedSeconds,
+      weakTopics: quizResults.weakTopics,
+      incorrectQuestionIds: quizResults.mistakesList.filter((m) => m.isAttempted).map((m) => m.question.id),
+      topic: selectedTopic,
+      difficulty: selectedDifficulty,
+    };
     try {
-      const practiceHistoryRecord = {
-        date: new Date().toISOString(),
-        score: quizResults.score,
-        total: quizResults.total,
-        accuracy: quizResults.accuracy,
-        correct: quizResults.correct,
-        incorrect: quizResults.incorrect,
-        timeTaken: formatTime(elapsedSeconds),
-        weakTopics: quizResults.weakTopics,
-        topic: selectedTopic,
-        difficulty: selectedDifficulty,
-      };
-      localStorage.setItem('nexora_last_practice_result', JSON.stringify(practiceHistoryRecord));
+      localStorage.setItem('nexora_last_practice_result', JSON.stringify(entry));
+      const existing = JSON.parse(localStorage.getItem('nexora_practice_history') || '[]');
+      const next = Array.isArray(existing) ? [entry, ...existing].slice(0, 50) : [entry];
+      localStorage.setItem('nexora_practice_history', JSON.stringify(next));
     } catch {
       // ignore
     }
+    onPracticeCompleted?.(entry);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -230,19 +239,15 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-in fade-in duration-200">
+    <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10 py-10">
       {/* Header Banner */}
-      <div className="bg-[#f1ebff] border border-[#d1c8ff] rounded-3xl p-6 sm:p-8 mb-8 relative overflow-hidden">
-        <div className="max-w-3xl relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-white border border-[#c8c0f7] rounded-full text-xs font-bold text-[#170065] mb-3 shadow-2xs">
-            <Zap className="w-3.5 h-3.5 text-[#7568D8]" />
-            <span>High-Yield Placement MCQ Engine</span>
-          </div>
-          <h1 className="text-2xl sm:text-4xl font-black text-[#09090D] tracking-tight">
-            Practice & Company PYQ Drills
+      <div className="bg-white border border-[#E8EAF0] rounded-2xl p-6 sm:p-8 mb-8">
+        <div className="max-w-3xl">
+          <h1 className="text-[28px] sm:text-[32px] font-semibold text-[#111827] tracking-tight">
+            Practice
           </h1>
-          <p className="text-xs sm:text-sm text-[#47464b] mt-2 leading-relaxed">
-            14 core technical topics, verified previous-year questions (PYQs) from Google, Microsoft, Amazon, Oracle, TCS, and Qualcomm, with full performance diagnosis.
+          <p className="text-[14px] text-[#64748B] mt-1">
+            Select a topic and sharpen accuracy with instant explanations.
           </p>
         </div>
 
@@ -706,7 +711,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
                       {currentQuestion.questionType === 'PYQ' && (
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#170065] text-[#E3E0F2] text-xs font-bold rounded-lg shadow-2xs">
                           <Building2 className="w-3.5 h-3.5 text-[#C7BFEA]" />
-                          <span>{currentQuestion.companyTag || 'Verified PYQ'}</span>
+                          <span>{currentQuestion.companyTag || 'Sample PYQ'}</span>
                         </span>
                       )}
                     </div>

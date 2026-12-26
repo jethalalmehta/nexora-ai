@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ProgressSummary, RejectionRecord, ApplicationRecord, ApplicationStatus } from '../types';
+import { ProgressSummary, RejectionRecord, ApplicationRecord, ApplicationStatus, Opportunity, PracticeHistoryEntry, PracticeTopic } from '../types';
 import { initialRejections, initialProgress, initialApplications } from '../data/mockData';
 import { HeartHandshake, Target, Plus, CheckCircle2, ArrowRight, Calendar, MapPin, ChevronRight, X, Sparkles, AlertCircle, ExternalLink } from 'lucide-react';
+import { ALL_APPLICATION_STATUSES, getDefaultStageForStatus } from '../utils/applicationStatus';
+import { RejectionRecoveryPanel } from './agent/RejectionRecoveryPanel';
 
 export type ProgressSubTab = 'dashboard' | 'applications' | 'interviews' | 'offers' | 'rejections';
 
@@ -11,6 +13,11 @@ interface ProgressPageProps {
   onSubTabChange?: (tab: ProgressSubTab) => void;
   applications?: ApplicationRecord[];
   onUpdateApplications?: React.Dispatch<React.SetStateAction<ApplicationRecord[]>>;
+  rejections?: RejectionRecord[];
+  onUpdateRejections?: React.Dispatch<React.SetStateAction<RejectionRecord[]>>;
+  practiceHistory?: PracticeHistoryEntry[];
+  opportunities?: Opportunity[];
+  onStartTopicPractice?: (topic: PracticeTopic) => void;
 }
 
 export const ProgressPage: React.FC<ProgressPageProps> = ({
@@ -19,29 +26,33 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
   onSubTabChange,
   applications: controlledApplications,
   onUpdateApplications,
+  rejections: controlledRejections,
+  onUpdateRejections,
+  practiceHistory = [],
+  opportunities = [],
+  onStartTopicPractice,
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<ProgressSubTab>(initialSubTab);
   const [localApplications, setLocalApplications] = useState<ApplicationRecord[]>(initialApplications);
   const applications = controlledApplications || localApplications;
   const setApplications = onUpdateApplications || setLocalApplications;
 
-  const [rejections, setRejections] = useState<RejectionRecord[]>(initialRejections);
+  const [localRejections, setLocalRejections] = useState<RejectionRecord[]>(initialRejections);
+  const rejections = controlledRejections || localRejections;
+  const setRejections = onUpdateRejections || setLocalRejections;
   const [progress, setProgress] = useState<ProgressSummary>(initialProgress);
 
   const handleUpdateAppStatus = (appId: string, nextStatus: ApplicationStatus) => {
     setApplications((prev) => {
       const updated = prev.map((app) => {
         if (app.id === appId) {
-          let stage = app.currentStage;
-          if (nextStatus === 'Selected') stage = 'Offer Received & Selected';
-          else if (nextStatus === 'Interview') stage = 'Technical Interview Scheduled';
-          else if (nextStatus === 'Rejected') stage = 'Online Assessment / Interview Cutoff';
-          else if (nextStatus === 'Applied') stage = 'Application Submitted on Portal';
-          
+          const stage = getDefaultStageForStatus(nextStatus);
           return {
             ...app,
             status: nextStatus,
             currentStage: stage,
+            confirmedAt: nextStatus === 'Applied' ? new Date().toISOString() : app.confirmedAt,
+            verificationSource: nextStatus === 'Applied' ? ('student_confirmed' as const) : app.verificationSource,
           };
         }
         return app;
@@ -55,7 +66,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
     });
 
     if (selectedApplication && selectedApplication.id === appId) {
-      setSelectedApplication((prev) => (prev ? { ...prev, status: nextStatus } : null));
+      setSelectedApplication((prev) => (prev ? { ...prev, status: nextStatus, currentStage: getDefaultStageForStatus(nextStatus) } : null));
     }
   };
 
@@ -90,6 +101,13 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
   const appModalCloseRef = useRef<HTMLButtonElement>(null);
   const rejModalCloseRef = useRef<HTMLButtonElement>(null);
   const logModalCloseRef = useRef<HTMLButtonElement>(null);
+  const notifTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (notifTimeoutRef.current) clearTimeout(notifTimeoutRef.current);
+    };
+  }, []);
 
   // Body scroll lock and Escape key listener for open modals
   useEffect(() => {
@@ -149,19 +167,35 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
     const newAppRecord: ApplicationRecord = {
       id: `app-rej-${Date.now()}`,
       company: trimmedCompany,
-      role: 'Graduate Software Engineer',
-      ctc: '₹18 LPA',
-      location: 'Bengaluru',
-      appliedDate: 'Just now',
+      role: 'Not specified',
+      ctc: 'Not specified',
+      location: 'Not specified',
+      appliedDate: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
       status: 'Rejected',
       currentStage: newStage,
       rejectionStage: newStage,
-      rejectionReason: newNote.trim() || 'Assessment cutoffs not cleared',
-      rejectionTakeaway: 'Focus practice on the specific bottleneck round.',
+      rejectionReason: newNote.trim() || 'No confirmed reason provided',
+      rejectionTakeaway: 'Review stage evidence before drawing conclusions.',
     };
 
-    setRejections((prev) => [newRecord, ...prev]);
-    setApplications((prev) => [newAppRecord, ...prev]);
+    setRejections((prev) => {
+      const next = [newRecord, ...prev];
+      try {
+        localStorage.setItem('nexora_rejections', JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+    setApplications((prev) => {
+      const next = [newAppRecord, ...prev];
+      try {
+        localStorage.setItem('nexora_applications', JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
     setProgress((prev) => ({
       ...prev,
       rejections: prev.rejections + 1,
@@ -174,7 +208,8 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
     setIsSubmitting(false);
 
     setLoggedNotification(true);
-    setTimeout(() => setLoggedNotification(false), 3000);
+    if (notifTimeoutRef.current) clearTimeout(notifTimeoutRef.current);
+    notifTimeoutRef.current = setTimeout(() => setLoggedNotification(false), 3000);
   };
 
   const getStatusBadge = (status: ApplicationStatus) => {
@@ -188,19 +223,43 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
       case 'Interview':
         return (
           <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#170065] bg-[#e5deff] border border-[#c8c0f7] px-2 py-0.5 rounded-md">
-            ● Interview Scheduled
+            ● Interview
           </span>
         );
-      case 'In Progress':
+      case 'Assessment Scheduled':
         return (
           <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0284c7] bg-[#e0f2fe] border border-[#bae6fd] px-2 py-0.5 rounded-md">
-            In Progress
+            Assessment Scheduled
           </span>
         );
       case 'Applied':
         return (
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#065f46] bg-[#d1fae5] border border-[#6ee7b7] px-2 py-0.5 rounded-md">
+            ✓ Applied (Confirmed)
+          </span>
+        );
+      case 'Awaiting Confirmation':
+        return (
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#9a3412] bg-[#ffedd5] border border-[#fdba74] px-2 py-0.5 rounded-md">
+            Awaiting Confirmation
+          </span>
+        );
+      case 'Application Opened':
+        return (
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#855300] bg-[#fff0c2] border border-[#fcd34d] px-2 py-0.5 rounded-md">
+            Application Opened
+          </span>
+        );
+      case 'Saved':
+        return (
           <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#5f5888] bg-[#f1ebff] border border-[#d1c8ff] px-2 py-0.5 rounded-md">
-            Applied
+            Saved
+          </span>
+        );
+      case 'Withdrawn':
+        return (
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#47464b] bg-[#f3f4f6] border border-[#d1d5db] px-2 py-0.5 rounded-md">
+            Withdrawn
           </span>
         );
       case 'Rejected':
@@ -214,22 +273,26 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
     }
   };
 
+  // Dynamic rejection breakdown (computed from real rejections state)
+  const totalRej = Math.max(1, rejections.length);
+  const aptCount = rejections.filter((r) => r.stage === 'Aptitude / Online Test').length;
+  const r1Count = rejections.filter((r) => r.stage === 'Technical Round 1').length;
+  const r2Count = rejections.filter((r) => r.stage === 'Technical Round 2' || r.stage === 'HR Round').length;
+  const aptPct = rejections.length > 0 ? Math.round((aptCount / totalRej) * 100) : 0;
+  const r1Pct = rejections.length > 0 ? Math.round((r1Count / totalRej) * 100) : 0;
+  const r2Pct = rejections.length > 0 ? Math.max(0, 100 - aptPct - r1Pct) : 0;
+
   return (
-    <section className="py-8 sm:py-12 bg-[#fcf8ff] nexora-page-transition">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-10 sm:py-12 bg-[#F8F9FC] nexora-page-transition">
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#e5deff] border border-[#c8c0f7] rounded-full text-xs font-semibold text-[#170065] mb-2">
-              <span>Placement Tracker</span>
-              <span className="text-[#8174e5]">·</span>
-              <span>Interactive Pipeline</span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-black text-[#09090D] tracking-tight">
-              Progress & Applications
+            <h1 className="text-[28px] sm:text-[32px] font-semibold text-[#111827] tracking-tight">
+              Progress
             </h1>
-            <p className="text-sm sm:text-base text-[#47464b] mt-1 max-w-xl">
-              Track your active campus drives, view interview dates, and examine diagnostic rejection autopsy data.
+            <p className="text-[14px] text-[#64748B] mt-1 max-w-xl">
+              Track applications, interviews, offers, and evidence-based rejection recovery.
             </p>
           </div>
 
@@ -237,10 +300,10 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
             <button
               type="button"
               onClick={() => setShowLogModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#09090D] hover:bg-[#1b1b1f] text-[#E3E0F2] text-xs font-bold rounded-lg nexora-btn-press transition-colors shadow-xs"
+              className="h-10 inline-flex items-center gap-1.5 px-4 bg-[#6D4AFF] hover:bg-[#5B3DE0] text-white text-[13px] font-medium rounded-[10px] nexora-btn-press"
             >
-              <Plus className="w-3.5 h-3.5 text-[#7568D8]" />
-              <span>Log Drive Outcome</span>
+              <Plus className="w-4 h-4" />
+              <span>Log outcome</span>
             </button>
           </div>
         </div>
@@ -395,7 +458,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
         </div>
 
         {/* Tab View Segment Selector */}
-        <div className="border-b border-[#e5e0f4] mb-8 flex items-center gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Progress views">
+        <div className="border-b border-[#e5e0f4] mb-8 flex flex-wrap items-center gap-2 pb-2" role="tablist" aria-label="Progress views">
           <button
             role="tab"
             aria-selected={activeSubTab === 'dashboard'}
@@ -551,18 +614,18 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
                   >
                     <div
                       className="bg-[#7568D8] h-full transition-all hover:opacity-90"
-                      style={{ width: '60%' }}
-                      title="Aptitude (60%)"
+                      style={{ width: `${aptPct}%` }}
+                      title={`Aptitude (${aptPct}%)`}
                     />
                     <div
                       className="bg-[#5f5888] h-full transition-all hover:opacity-90"
-                      style={{ width: '20%' }}
-                      title="Tech Round 1 (20%)"
+                      style={{ width: `${r1Pct}%` }}
+                      title={`Tech Round 1 (${r1Pct}%)`}
                     />
                     <div
                       className="bg-[#3A364E] h-full transition-all hover:opacity-90"
-                      style={{ width: '20%' }}
-                      title="Tech Round 2 (20%)"
+                      style={{ width: `${r2Pct}%` }}
+                      title={`Tech Round 2 / HR (${r2Pct}%)`}
                     />
                   </div>
 
@@ -573,7 +636,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
                       className="flex items-center gap-1.5 hover:text-white transition-colors"
                     >
                       <span className="w-2.5 h-2.5 rounded-full bg-[#7568D8]" />
-                      <span>Aptitude / Online Tests: <strong>3 drives (60%)</strong></span>
+                      <span>Aptitude / Online Tests: <strong>{aptCount} ({aptPct}%)</strong></span>
                     </button>
                     <button
                       type="button"
@@ -581,7 +644,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
                       className="flex items-center gap-1.5 hover:text-white transition-colors"
                     >
                       <span className="w-2.5 h-2.5 rounded-full bg-[#5f5888]" />
-                      <span>Technical Round 1: <strong>1 drive (20%)</strong></span>
+                      <span>Technical Round 1: <strong>{r1Count} ({r1Pct}%)</strong></span>
                     </button>
                     <button
                       type="button"
@@ -589,7 +652,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
                       className="flex items-center gap-1.5 hover:text-white transition-colors"
                     >
                       <span className="w-2.5 h-2.5 rounded-full bg-[#3A364E]" />
-                      <span>Technical Round 2: <strong>1 drive (20%)</strong></span>
+                      <span>Tech Round 2 / HR: <strong>{r2Count} ({r2Pct}%)</strong></span>
                     </button>
                   </div>
                 </div>
@@ -658,7 +721,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
             {/* Filter toolbar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#f1ebff] p-3 rounded-xl border border-[#d1c8ff] shadow-xs">
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0" role="tablist" aria-label="Filter applications">
-                {['All', 'Interview', 'In Progress', 'Applied', 'Selected', 'Rejected'].map((status) => (
+                {['All', ...ALL_APPLICATION_STATUSES].map((status) => (
                   <button
                     key={status}
                     role="tab"
@@ -733,7 +796,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
                       {/* Status Update Quick Switcher */}
                       <div className="pt-2 flex flex-wrap items-center gap-1.5 text-[11px]" onClick={(e) => e.stopPropagation()}>
                         <span className="text-[#78767b] font-medium mr-1">Update Status:</span>
-                        {(['Applied', 'Interview', 'Selected', 'Rejected'] as ApplicationStatus[]).map((st) => (
+                        {ALL_APPLICATION_STATUSES.map((st) => (
                           <button
                             key={st}
                             type="button"
@@ -971,6 +1034,24 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
         {/* ========================================================= */}
         {activeSubTab === 'rejections' && (
           <div className="space-y-6 nexora-page-transition">
+            <RejectionRecoveryPanel
+              previousRejections={rejections}
+              practiceHistory={practiceHistory}
+              opportunities={opportunities}
+              onSaveRejection={(rec) => {
+                setRejections((prev) => {
+                  const next = [rec, ...prev];
+                  try {
+                    localStorage.setItem('nexora_rejections', JSON.stringify(next));
+                  } catch {
+                    // ignore
+                  }
+                  return next;
+                });
+              }}
+              onStartTopicPractice={onStartTopicPractice}
+            />
+
             <div className="bg-[#f1ebff] p-4 rounded-xl border border-[#d1c8ff] shadow-xs">
               <h2 className="text-lg font-black text-[#09090D]">
                 Rejection Autopsy & Drive Takeaways ({rejections.length})
@@ -1073,7 +1154,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
                 <div className="flex justify-between items-center pt-2 border-t border-[#d1c8ff]/60">
                   <span className="text-[#78767b]">Change Status</span>
                   <div className="flex flex-wrap gap-1">
-                    {(['Applied', 'Interview', 'Selected', 'Rejected'] as ApplicationStatus[]).map((st) => (
+                    {ALL_APPLICATION_STATUSES.map((st) => (
                       <button
                         key={st}
                         type="button"

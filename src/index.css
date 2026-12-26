@@ -2,9 +2,22 @@
 
 @layer base {
   :root {
-    --font-sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-serif: 'DM Serif Display', Georgia, serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --nx-bg: #F8F9FC;
+    --nx-surface: #FFFFFF;
+    --nx-surface-subtle: #F3F4F8;
+    --nx-text: #111827;
+    --nx-text-secondary: #64748B;
+    --nx-accent: #6D4AFF;
+    --nx-accent-hover: #5B3DE0;
+    --nx-accent-soft: #F1EEFF;
+    --nx-border: #E8EAF0;
+    --nx-border-strong: #D1D5E0;
+    --nx-success: #16845B;
+    --nx-warning: #B7791F;
+    --nx-error: #DC2626;
   }
 
   *, *::before, *::after {
@@ -20,142 +33,87 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #fcf8ff;
-    color: #1c1a28;
+    background-color: var(--nx-bg);
+    color: var(--nx-text);
     overflow-x: hidden;
+    line-height: 1.5;
   }
 }
 
 .font-serif-display {
-  font-family: 'DM Serif Display', Georgia, serif;
+  font-family: var(--font-sans);
 }
 
 .font-mono-code {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
 }
 
-/* Custom GPU-accelerated cursor glow (no layout reflows) */
-.cursor-glow-dot {
-  pointer-events: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 420px;
-  height: 420px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(169, 161, 214, 0.22) 0%, rgba(199, 191, 234, 0.08) 45%, transparent 70%);
-  will-change: transform;
-  transform: translate3d(var(--glow-x, -500px), var(--glow-y, -500px), 0) translate(-50%, -50%);
-  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  z-index: 1;
-}
-
-/* Page Transition animation */
+/* Restraint-first subtle transitions (no aggressive lift/scale/glow) */
 .nexora-page-transition {
-  animation: nexoraPageEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: opacity, transform;
+  animation: nexoraFadeIn 0.12s ease-out;
 }
 
-@keyframes nexoraPageEnter {
+@keyframes nexoraFadeIn {
   from {
     opacity: 0;
-    transform: translate3d(0, 6px, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
   }
 }
 
-/* Modal and Overlay Keyframes */
 @keyframes nexoraModalBackdrop {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes nexoraModalDialog {
   from {
     opacity: 0;
-    transform: translate3d(0, 8px, 0) scale(0.975);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translateY(0);
   }
 }
 
 .nexora-modal-backdrop {
-  animation: nexoraModalBackdrop 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: nexoraModalBackdrop 0.15s ease-out forwards;
 }
 
 .nexora-modal-dialog {
-  animation: nexoraModalDialog 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: opacity, transform;
-}
-
-/* Toast entrance */
-@keyframes nexoraToastIn {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
+  animation: nexoraModalDialog 0.18s ease-out forwards;
 }
 
 .nexora-toast-enter {
-  animation: nexoraToastIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: opacity, transform;
+  animation: nexoraModalDialog 0.18s ease-out forwards;
 }
 
-/* Card hover lift & press feedback */
 .nexora-card-lift {
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.18s ease,
-              background-color 0.15s ease;
-  will-change: transform;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .nexora-card-lift:hover {
-  transform: translate3d(0, -2px, 0);
-  box-shadow: 0 8px 24px -4px rgba(98, 87, 165, 0.12);
+  border-color: #CBD5E1;
 }
 
-.nexora-card-lift:active {
-  transform: translate3d(0, 0, 0) scale(0.996);
-}
-
-/* Button micro-interaction feedback */
 .nexora-btn-press {
-  transition: transform 0.1s cubic-bezier(0.16, 1, 0.3, 1),
-              background-color 0.15s ease,
-              box-shadow 0.15s ease,
-              border-color 0.15s ease;
-  will-change: transform;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
 }
 
-.nexora-btn-press:active {
-  transform: scale(0.97);
-}
-
-/* Accessible interactive focus */
+/* Accessible focus */
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible,
+textarea:focus-visible,
 [tabindex="0"]:focus-visible {
-  outline: 2px solid #7568D8;
+  outline: 2px solid #6D4AFF;
   outline-offset: 2px;
 }
 
-/* Clean Custom Scrollbars */
+/* Quiet thin scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -166,36 +124,23 @@ select:focus-visible,
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d1c8ff;
+  background: #D1D5E0;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #968dc8;
+  background: #94A3B8;
 }
 
-/* Accessibility: respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-
-  .cursor-glow-dot {
-    display: none !important;
-  }
-
-  .nexora-card-lift:hover,
-  .nexora-card-lift:active,
-  .nexora-btn-press:active {
-    transform: none !important;
   }
 }

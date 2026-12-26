@@ -1,206 +1,104 @@
-# Nexora — Autonomous Placement Copilot for Students
+# NEXORA AI — Autonomous Placement Intelligence Agent
 
-> Built for **LLOYD Hackathon — Problem Statement 4: Open Innovation (Student Pain Points)**
-
----
-
-## 1. What It Does
-
-**Nexora** is an intelligent, privacy-first campus placement copilot designed specifically for undergraduate and engineering students navigating on-campus placement seasons. 
-
-Instead of juggling fragmented Telegram channels, confusing Training & Placement Office (TPO) PDFs, and ambiguous cutoffs, Nexora provides students with an end-to-end placement control center:
-1. **Instant Cutoff & Eligibility Verification**: Evaluates academic requirements (CGPA, branch, backlogs) transparently against campus hiring drives before applying.
-2. **Company & Role-Specific Intelligence**: Delivers deep-dive insights per company and specific role (e.g. *Microsoft Frontend Engineer* vs. *Microsoft Backend Engineer*).
-3. **"Why This Company?" AI Readiness Diagnosis**: Pinpoints a student's exact skill strengths, weaknesses, and biggest technical gaps for target openings.
-4. **Targeted MCQ & Technical Drills**: 4-option practice and PYQ questions tailored to specific roles with timer, accuracy scoring, and mistake reviews.
-5. **Direct Application & Pipeline Tracker**: Tracks status across *Applied*, *In Progress*, *Interview*, *Selected*, and *Rejected* with automated stage transitions.
-6. **Rejection Autopsy & Continuous Improvement**: Translates online assessment failures into concrete recovery directives.
+> **Tagline:** *Your placement journey, simplified.*
+>
+> Upgraded for the **Cosmicraft Labs AI Agent Hackathon 2026** into a **zero-key, local-first autonomous placement agent** with a calm, minimalist SaaS interface.
+>
+> **No API keys. No paid subscriptions. No `.env` file. No mandatory backend or cloud database.**
 
 ---
 
-## 2. Problem Statement 4: Open Innovation (Student Pain Points)
+## Quick Start
 
-College students face severe cognitive overload, anxiety, and operational friction during placement drives:
-- **TPO Circular Chaos**: Crucial eligibility criteria, CTC breakdowns, and registration deadlines are buried in poorly formatted circulars or WhatsApp chains.
-- **Accidental Disqualifications**: Students spend hours preparing only to find out they were ineligible due to strict active backlog or branch cutoff rules.
-- **Generic Prep Without Role Alignment**: Students prepare general DSA for hours without knowing that the company's first round is a machine coding UI drill or SQL window functions challenge.
-- **Opaque Rejections**: When students fail an Online Assessment (OA), they rarely understand why or how to prevent repeating the mistake in the next drive.
-
----
-
-## 3. The Student Pain Point & Evidence
-
-### The Core Frustrations
-- **High Operational Friction**: 5–8 company drives announced weekly with conflicting timelines, Google Forms, and career portal links.
-- **Fragmented Preparation**: Lack of role-specific MCQ preparation matching actual company interview rounds.
-- **Post-Rejection Fatigue**: No systematic way to record takeaways from past online assessments.
-
-### Evidence / Student Research
-> *Evidence to be added from institutional campus surveys and TPO interviews.*
-
----
-
-## 4. How Nexora Solves It
-
-```
-┌─────────────────┐     ┌──────────────────┐     ┌──────────────────┐
-│  Search Company │ ──> │ Select Job Role  │ ──> │ Check Eligibility│
-└─────────────────┘     └──────────────────┘     └──────────────────┘
-                                                           │
-                                                           ▼
-┌─────────────────┐     ┌──────────────────┐     ┌──────────────────┐
-│ MCQ & Prep Grill│ <── │ Today's Placement│ <── │ Why This Company │
-└─────────────────┘     └──────────────────┘     └──────────────────┘
-        │
-        ▼
-┌─────────────────┐     ┌──────────────────┐     ┌──────────────────┐
-│ Direct Apply Now│ ──> │ Interview Track  │ ──> │ Rejection Autopsy│
-└─────────────────┘     └──────────────────┘     └──────────────────┘
+```bash
+npm install
+npm run dev
 ```
 
-Nexora unifies the entire lifecycle into a single reactive interface:
-- **Zero Ambiguity Eligibility**: Compares student profile (`CGPA`, `Active Backlogs`, `Branch`) against company criteria with zero false-negative errors.
-- **Company + Role Decoupling**: Lets students choose a company (e.g. *Razorpay*, *Microsoft*, *Google*) and explore multiple roles with distinct skill graphs.
-- **Actionable Daily Milestones**: "Today's Placement" gives students 3 focused daily tasks (e.g. *Complete 10 DSA MCQs*, *Fix DBMS weakness*, *Apply to 2 eligible drives*).
+Open `http://localhost:3000`. Everything works locally in your browser immediately.
+
+```bash
+npm run typecheck   # TypeScript compiler check
+npm test            # 20 Vitest unit tests
+npm run build       # Production static SPA build (dist/)
+```
 
 ---
 
-## 5. What Makes Nexora Different
+## What It Does Today (100% Local-First)
 
-| Feature | Conventional Portals / Sheets | Nexora Placement Copilot |
-| :--- | :--- | :--- |
-| **Eligibility Verification** | Manual comparison by student | Automated, instant, mathematical verification with zero false negatives |
-| **Role Alignment** | Generic company tag | Independent role selection (*Frontend*, *Backend*, *Data*, *DevOps*, *Product*) |
-| **Preparation Mode** | Generic problem lists | Role-targeted 4-option MCQs with explanations & mistake logs |
-| **Rejection Feedback** | "Not shortlisted" email | Systematic Rejection Autopsy with root cause breakdown |
-| **Daily Routine** | Overwhelming bookmarks | Curated "Today's Placement" 3-action daily roadmap |
-| **Privacy & Security** | Data scraped to cloud | Client-side persistent storage; no third-party data tracking |
+1. **Input-First AI Agent Command Center (`AI Agent`)**
+   - Natural-language command bar with attachment upload and 3 focused quick actions (**Analyze Notice**, **Plan Preparation**, **Review Resume**).
+   - Real **Observe → Analyze → Plan → Execute → Evaluate → Replan** local orchestrator (`src/agents/localOrchestrator.ts`).
+   - Honest live intelligence mode indicator: `Local AI Ready`, `Downloading Local AI Model`, `Local AI Processing`, `Rule-Based Mode`, or `Offline Mode`.
+   - Progressive disclosure panels for **Notice Scanner & Demo**, **Calendar**, **Approvals**, and **Local AI & Memory**.
 
----
+2. **Optional On-Device Local AI (`@huggingface/transformers` Web Worker)**
+   - Lazy-loads quantized open-source instruction models on demand with **WebGPU** acceleration and **CPU (WASM)** fallback:
+     - `onnx-community/Qwen2.5-0.5B-Instruct` (~350 MB, desktop default)
+     - `HuggingFaceTB/SmolLM2-135M-Instruct` (~100 MB, mobile/ultra-light default)
+   - Runs inference inside a dedicated Web Worker (`src/workers/localAi.worker.ts`) and caches downloaded weights in the browser Cache API.
+   - Falls back cleanly to deterministic **Rule-Based Mode** if unsupported or offline.
 
-## 6. Core Features
+3. **Free Local Document Processing**
+   - **PDF.js** (locally bundled `pdf.worker.min.mjs`) for PDF text extraction.
+   - **Tesseract.js** for screenshot/image OCR with progress updates.
+   - Structured deterministic extraction with exact source excerpts, `"Not specified"` for missing fields, exact duplicate detection, and revised-notice field diffing.
 
-1. **Onboarding & Personalized Profile**:
-   - Captures Name, College, Degree, Branch, CGPA, Active Backlogs, Skills, and Target Role.
-   - Saves locally to personalize all cutoffs and match scores.
+4. **Centralized Deterministic Eligibility & 9-Status Application Tracking**
+   - Exact canonical branch-alias matching (fixed legacy `b === 'CSE'` and empty-branch bugs).
+   - CGPA, numeric `maxActiveBacklogs`, graduation-year evaluation, and `needs_verification` status when criteria are missing.
+   - 9 explicit application statuses (`Saved`, `Application Opened`, `Awaiting Confirmation`, `Applied`, `Assessment Scheduled`, `Interview`, `Selected`, `Rejected`, `Withdrawn`) with portal clicks recorded as `Application Opened` until explicitly confirmed by the student.
 
-2. **Company Search & Role Switcher**:
-   - Search across Tier-1 Day 0 / Day 1 companies (*Microsoft*, *Razorpay*, *Google*, *Amazon*, *Atlassian*, *PhonePe*, *Morgan Stanley*).
-   - Switch between active roles (*Frontend*, *Backend*, *Full Stack*, *Data Analyst*, *Data Scientist*, *DevOps*, *SRE*).
+5. **Adaptive Preparation, Resume Matching & Rejection Recovery**
+   - Study-hour-capped preparation plans prioritizing weak required topics, updated after every completed MCQ quiz.
+   - Deadline replanning (`5d → 1d` NovaTech demo) preserving completed tasks and deferring lower-priority items.
+   - Local resume matching (PDF.js/text, explicit consent gate, internal estimate disclaimer, non-fabricated bullet guidance, exportable approved changes).
+   - Evidence-based rejection recovery strictly separating confirmed feedback from possible explanations.
 
-3. **"Why This Company?" AI Placement Diagnosis**:
-   - Computes Company Readiness Score (e.g. `88% Ready`).
-   - Diagnostic checklist for DSA, Aptitude, DBMS, OOP, and Web Standards.
-   - One-click `Fix This Gap →` action button.
-
-4. **MCQ Practice Engine & Exam Results**:
-   - 14+ CS topics (DSA, DBMS, OS, Computer Networks, OOP, SQL, JavaScript, Python, System Design, etc.).
-   - Practice vs. verified PYQ mode across Easy, Medium, and Hard difficulties.
-   - Post-quiz diagnostic: Score, Accuracy %, time elapsed, incorrect questions list, and weak topic identification.
-
-5. **Direct "APPLY NOW" Application Pipeline**:
-   - Opens official company portals in a new tab without mock URLs.
-   - Automatically synchronizes applications across *Applied*, *Interview*, *Selected*, and *Rejected* pipelines.
-
-6. **Resume Grill & Rejection Autopsy**:
-   - Evaluates resume bullet points for quantitative impact and concurrency depth.
-   - Analyzes past round failures (e.g. *Quant speed bottleneck*, *React fiber reconciliation hesitation*) to prevent recurring mistakes.
+6. **Local Database, Calendar & Notifications**
+   - **IndexedDB via Dexie.js** (`src/db/nexoraDb.ts`) with safe one-time migration from existing `localStorage`.
+   - Interactive monthly **Local Calendar** (`LocalCalendarPanel.tsx`), RFC 5545 `.ics` export, **Browser Notification API** (active while the tab is open), and automatic overdue task/deadline detection on app open.
 
 ---
 
-## 7. Architecture & Technology Stack
+## Pre-Hackathon Work vs. Hackathon Additions
 
-- **Framework**: React 18 + Vite + TypeScript (Strict mode)
-- **Styling**: Tailwind CSS (Lavender / Purple / Dark Luxe palette with GPU-accelerated transforms)
-- **State Management & Persistence**: React Hooks + Browser `localStorage` for responsive zero-latency state synchronization
-- **Icons**: Lucide React
-- **Build Tool**: Vite 8 / Rolldown compiler
+### Developed Before This Hackathon (Original Attribution Preserved)
+Original repository: [`jethalalmehta/team-39-ideathon-2.0`](https://github.com/jethalalmehta/team-39-ideathon-2.0) (Team 39, LLOYD Ideathon 2.0):
+- Initial React + TypeScript + Vite + Tailwind CSS project setup and navigation shell.
+- Company directory, Opportunity feed/cards/modal, Onboarding modal, and Student profile modal.
+- 14-topic MCQ practice bank and Resume Grill drill engine.
+- Initial `ProgressPage`, `WhyThisCompany`, `TodaysPlacement`, and `localStorage` persistence.
 
-### Why This Stack?
-- **Speed & Zero Latency**: Instantaneous tab transitions and instant client-side cutoff computation without network round-trips.
-- **Privacy First**: Student resumes, academic credentials, and application states remain completely local to the student's browser.
-
----
-
-## 8. What We Added
-
-- [x] Full Company $\rightarrow$ Role selection system with independent role requirements.
-- [x] Dynamic "Why This Company?" diagnosis and readiness percentage.
-- [x] "Today's Placement" 3-action daily roadmap with streak counter and reset triggers.
-- [x] Centralized mathematical eligibility evaluator eliminating false rejections.
-- [x] Comprehensive 14-topic MCQ practice module with full results analytics.
-- [x] Direct "Apply Now" official redirect and application pipeline tracking.
-- [x] Rejection Autopsy analysis and interview stage tracker.
+### Added / Upgraded During Cosmicraft Labs AI Agent Hackathon 2026
+- **Bug Fixes & Type Safety:** Fixed `b === 'CSE'` / empty-branch bugs in `src/utils/eligibility.ts`, upgraded application tracking to 9 statuses with `(company + role)` deduplication, replaced hardcoded streak/rejection-bar/gap defaults, and fixed 10 pre-existing TypeScript errors (`tsc --noEmit` now passes cleanly).
+- **Zero-Key Local AI & Document Stack:** Added `@huggingface/transformers` Web Worker, `pdfjs-dist` local worker extraction, `tesseract.js` OCR, and `dexie` IndexedDB storage with safe `localStorage` migration.
+- **Autonomous Local Agent & Features:** Built `localOrchestrator.ts`, `CommandCenter.tsx`, `OpportunityScanner.tsx`, `LocalCalendarPanel.tsx`, `ResumeIntelligencePanel.tsx`, `RejectionRecoveryPanel.tsx`, `noticeParser.ts`, `adaptivePlanner.ts`, `calendarIcs.ts`, `resumeAnalyzer.ts`, `rejectionAnalyzer.ts`, `notifications.ts`, and NovaTech Circular 1 → Circular 2 → Duplicate demo flow.
+- **Minimalist SaaS UI Redesign:** Restrained `#F8F9FC` / `#FFFFFF` / `#E8EAF0` / `#6D4AFF` palette, Inter typography, slim navbar with **More** menu, calm spacious hero, input-first Command Center, progressive disclosure panels, and fixed dropdown/modal stacking contexts.
+- **Testing & Optional Server Reference:** Added 20 Vitest unit tests (`src/utils/__tests__/core.test.ts`). Optional legacy `api/`, `server/`, and `supabase/schema.sql` files are retained from the earlier architecture pass but are **not required** for local execution or Vercel static deployment.
 
 ---
 
-## 9. Done / Left / Plan
+## Tech Stack
 
-### Completed (Done)
-- Robust end-to-end user journey: Search Company $\rightarrow$ Select Role $\rightarrow$ Check Eligibility $\rightarrow$ Read Diagnosis $\rightarrow$ Practice MCQs $\rightarrow$ Apply $\rightarrow$ Track Pipeline.
-- Zero TypeScript errors and production build verification.
-- Mobile, tablet, and desktop responsive UI.
+- **Frontend:** React 19, TypeScript, Vite 6, Tailwind CSS v4, Lucide React
+- **Local AI:** `@huggingface/transformers` v4 (Web Worker, WebGPU / WASM CPU fallback)
+- **Local Document Processing:** `pdfjs-dist` v6, `tesseract.js` v7
+- **Local Database:** `dexie` v4 (IndexedDB) + `localStorage` safe migration
+- **Validation & Testing:** Zod, Vitest v5
 
-### In Progress / Next Iteration (Left & Plan)
-- Integration with institutional campus TPO single sign-on (SSO).
-- Live email/calendar notification sync for interview dates.
-- Peer benchmark analytics across college batches.
+## Deploy to Vercel (Zero Environment Variables)
 
----
+1. Connect this repository/branch to Vercel.
+2. Build Command: `npm run build` · Output Directory: `dist`.
+3. `vercel.json` serves the static SPA — **no secret environment variables required**.
 
-## 10. How to Run Locally
+## Limitations & Transparency
 
-### Prerequisites
-- Node.js (v18+ recommended)
-- npm or yarn
+- On-device LLM inference runs only after clicking **Load Local AI** and downloading quantized model weights (~100–350 MB, cached locally). Without a downloaded model, Nexora runs honestly in **Rule-Based Mode**.
+- Browser notifications fire only while the app tab is open (no background push server).
+- The `dist/` bundle includes the optional ONNX WASM runtime (`~26.8 MB` raw / `~6.7 MB` gzipped) for offline CPU fallback.
+- Automated verification covers TypeScript, 20 unit tests, production build, and live browser QA; live Hugging Face model weight downloads and real screenshot OCR accuracy should be spot-checked interactively in your target browser.
 
-### Steps
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/jethalalmehta/team-39-ideathon-2.0.git
-   cd team-39-ideathon-2.0
-   ```
-
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-
-3. **Start the development server**:
-   ```bash
-   npm run dev
-   ```
-
-4. **Open in browser**:
-   ```
-   http://localhost:3000
-   ```
-
-5. **Build for production**:
-   ```bash
-   npm run build
-   ```
-
----
-
-## 11. Tools and AI Used
-
-- **Development Assistant**: Google DeepMind Antigravity AI agent.
-- **Frontend Core**: React 18, TypeScript, Vite.
-- **UI & Icons**: Tailwind CSS, Lucide React.
-- **Testing & Verification**: Automated component state verification and TypeScript compiler validation.
-
----
-
-## 12. Who It Is For
-
-- **Final & Pre-Final Year College Students** actively preparing for on-campus placements and off-campus internships.
-- **Training & Placement Cells (TPO)** looking to reduce student inquiries regarding eligibility criteria and cutoff mismatches.
-- **Engineering Departments** seeking structured placement roadmaps and technical diagnostic frameworks.
-
----
-
-## 13. Live Demo URL
-
-- **Local Development URL**: `http://localhost:3000`
-- **GitHub Repository**: `https://github.com/jethalalmehta/team-39-ideathon-2.0`
+See [`ARCHITECTURE.md`](./ARCHITECTURE.md), [`DEMO_SCRIPT.md`](./DEMO_SCRIPT.md), [`SETUP.md`](./SETUP.md), [`TESTING.md`](./TESTING.md), and [`HACKATHON_CHANGES.md`](./HACKATHON_CHANGES.md) for additional details.

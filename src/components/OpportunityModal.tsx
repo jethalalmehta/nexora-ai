@@ -131,15 +131,27 @@ export const OpportunityModal: React.FC<OpportunityModalProps> = ({
             <div className="mt-3 pt-3 border-t border-[#d1c8ff]/60 grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
               <div>
                 <span className="text-[#78767b] block text-[11px]">Required CGPA</span>
-                <span className="font-bold text-[#09090D] font-mono-code">{opportunity.eligibility.minCgpa} minimum</span>
+                <span className="font-bold text-[#09090D] font-mono-code">
+                  {opportunity.eligibility.minCgpa !== null ? `${opportunity.eligibility.minCgpa} minimum` : 'Not specified'}
+                </span>
               </div>
               <div>
                 <span className="text-[#78767b] block text-[11px]">Eligible Branches</span>
-                <span className="font-bold text-[#09090D]">{opportunity.eligibility.allowedBranches.join(', ')}</span>
+                <span className="font-bold text-[#09090D]">
+                  {opportunity.eligibility.allowedBranches.length ? opportunity.eligibility.allowedBranches.join(', ') : 'Not specified'}
+                </span>
               </div>
               <div>
                 <span className="text-[#78767b] block text-[11px]">Active Backlogs</span>
-                <span className="font-bold text-[#09090D]">{opportunity.eligibility.backlogsAllowed ? 'Allowed' : 'Strictly 0'}</span>
+                <span className="font-bold text-[#09090D]">
+                  {typeof opportunity.eligibility.maxActiveBacklogs === 'number'
+                    ? `Max ${opportunity.eligibility.maxActiveBacklogs}`
+                    : opportunity.eligibility.backlogsAllowed === null
+                    ? 'Not specified'
+                    : opportunity.eligibility.backlogsAllowed
+                    ? 'Allowed'
+                    : 'Strictly 0'}
+                </span>
               </div>
             </div>
           </div>
@@ -212,9 +224,9 @@ export const OpportunityModal: React.FC<OpportunityModalProps> = ({
                 type="button"
                 onClick={() => onApply(opportunity)}
                 className="px-5 py-2.5 bg-[#170065] hover:bg-[#1f057e] text-white text-xs font-black rounded-lg nexora-btn-press shadow-md transition-all inline-flex items-center justify-center gap-2"
-                title="Opens official company portal and tracks in your Applications"
+                title="Opens external portal and marks as Application Opened (not Applied until confirmed)"
               >
-                <span>APPLY NOW</span>
+                <span>OPEN PORTAL</span>
                 <ExternalLink className="w-3.5 h-3.5 text-[#C7BFEA]" />
               </button>
             )}
@@ -223,12 +235,12 @@ export const OpportunityModal: React.FC<OpportunityModalProps> = ({
               onClick={() => onToggleApplied(opportunity.id)}
               className={`px-3.5 py-2 text-xs font-semibold rounded-lg border transition-colors inline-flex items-center justify-center gap-1.5 nexora-btn-press ${
                 opportunity.applied
-                  ? 'bg-[#e5deff] text-[#170065] border-[#c8c0f7]'
+                  ? 'bg-[#d1fae5] text-[#065f46] border-[#6ee7b7]'
                   : 'bg-white text-[#47464b] hover:text-[#09090D] border-[#c8c5cb]'
               }`}
             >
               <CheckCircle className="w-4 h-4 text-[#10b981]" />
-              <span>{opportunity.applied ? 'Applied (Tracked)' : 'Mark as Applied'}</span>
+              <span>{opportunity.applied ? 'Confirmed Applied' : 'Confirm Submitted'}</span>
             </button>
           </div>
 

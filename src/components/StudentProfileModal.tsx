@@ -106,7 +106,7 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#09090D]/65 backdrop-blur-xs nexora-modal-backdrop"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#111827]/50 backdrop-blur-[2px] nexora-modal-backdrop"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -114,13 +114,13 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg bg-[#fcf8ff] rounded-2xl border border-[#c8c0f7] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col nexora-modal-dialog"
+        className="w-full max-w-lg bg-white rounded-2xl border border-[#E8EAF0] shadow-xl overflow-hidden max-h-[90vh] flex flex-col nexora-modal-dialog"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#e5e0f4] bg-[#f1ebff]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E8EAF0] bg-white">
           <div className="flex items-center gap-2">
-            <User className="w-4 h-4 text-[#170065]" />
-            <h2 id="profile-title" className="text-base font-black text-[#09090D]">
-              Student Academic Profile
+            <User className="w-4 h-4 text-[#6D4AFF]" />
+            <h2 id="profile-title" className="text-[16px] font-semibold text-[#111827]">
+              Profile
             </h2>
           </div>
           <button
@@ -238,6 +238,30 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
           </div>
 
           <div>
+            <label htmlFor="student-study-hours" className="block text-xs font-bold text-[#09090D] mb-1">
+              Daily Study Hours (for Adaptive Planner)
+            </label>
+            <input
+              id="student-study-hours"
+              type="number"
+              step="0.5"
+              min="0.5"
+              max="12"
+              value={formData.dailyStudyHours ?? 3}
+              onChange={(e) => {
+                setFormData({
+                  ...formData,
+                  dailyStudyHours: Math.max(0.5, Math.min(12, parseFloat(e.target.value) || 3)),
+                });
+              }}
+              className="w-full p-2.5 text-xs font-mono-code bg-white border border-[#c8c5cb] focus:border-[#09090D] focus:ring-1 focus:ring-[#09090D] rounded-lg outline-none transition-all"
+            />
+            <span className="text-[11px] text-[#78767b] mt-1 block">
+              Generated preparation plans never exceed this daily study time.
+            </span>
+          </div>
+
+          <div>
             <label htmlFor="skills-input" className="block text-xs font-bold text-[#09090D] mb-1">
               Skills (Press Enter to add)
             </label>
@@ -283,9 +307,9 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-5 py-2.5 text-xs font-bold bg-[#09090D] hover:bg-[#1b1b1f] text-[#E3E0F2] rounded-lg shadow-xs nexora-btn-press transition-colors"
+              className="h-10 px-5 text-[13px] font-medium bg-[#6D4AFF] hover:bg-[#5B3DE0] text-white rounded-[10px] nexora-btn-press"
             >
-              Save Profile & Recalculate
+              Save changes
             </button>
           </div>
         </form>

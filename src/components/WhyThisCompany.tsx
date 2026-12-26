@@ -190,7 +190,7 @@ export const WhyThisCompany: React.FC<WhyThisCompanyProps> = ({
         <div>
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#e5deff] text-[#170065] text-xs font-bold font-mono-code mb-1">
             <Sparkles className="w-3.5 h-3.5 text-[#7568D8]" />
-            <span>AI PLACEMENT DIAGNOSIS</span>
+            <span>READINESS DIAGNOSIS (RULE-BASED)</span>
           </div>
           <h3 className="text-lg sm:text-xl font-black text-[#09090D] tracking-tight">
             Why this company?
