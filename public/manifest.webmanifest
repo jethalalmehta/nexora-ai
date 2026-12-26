@@ -1,0 +1,17 @@
+{
+  "name": "Nexora AI — Autonomous Placement Agent",
+  "short_name": "Nexora AI",
+  "description": "Nexora AI helps students discover placement opportunities, verify eligibility, analyze skill gaps and create adaptive preparation plans using privacy-first AI.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8F9FC",
+  "theme_color": "#6D4AFF",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

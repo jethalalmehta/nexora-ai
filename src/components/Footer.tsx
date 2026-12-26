@@ -14,9 +14,9 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab }) => {
           <span className="w-5 h-5 rounded bg-[#6D4AFF] text-white flex items-center justify-center text-[10px] font-semibold">
             N
           </span>
-          <span className="font-medium text-[#111827]">Nexora</span>
+          <span className="font-medium text-[#111827]">Nexora AI</span>
           <span className="text-[#CBD5E1]">·</span>
-          <span>Local-first campus placement assistant</span>
+          <span>Your placement journey, simplified.</span>
         </div>
 
         <nav className="flex flex-wrap items-center gap-5" aria-label="Footer navigation">
@@ -35,6 +35,14 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab }) => {
           <button type="button" onClick={() => onSelectTab('progress', 'applications')} className="hover:text-[#111827] transition-colors">
             Progress
           </button>
+          <a
+            href="https://github.com/jethalalmehta/nexora-ai"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#111827] transition-colors"
+          >
+            GitHub
+          </a>
         </nav>
       </div>
     </footer>

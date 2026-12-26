@@ -74,7 +74,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             N
           </span>
           <span className="text-[16px] font-semibold tracking-tight text-[#111827]">
-            Nexora
+            Nexora AI
           </span>
         </button>
 

@@ -1,7 +1,13 @@
 {
-  "name": "nexora",
+  "name": "nexora-ai",
   "private": true,
   "version": "1.0.0",
+  "description": "Nexora AI helps students discover placement opportunities, verify eligibility, analyze skill gaps and create adaptive preparation plans using privacy-first AI.",
+  "homepage": "https://github.com/jethalalmehta/nexora-ai",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jethalalmehta/nexora-ai.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",

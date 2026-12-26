@@ -1,1 +1,6 @@
-{"name":"Nexora — Placement Copilot for Students","description":"Discover placement opportunities, verify eligibility before applying, prepare targeted interview answers, and learn from rejections.","requestFramePermissions":[],"majorCapabilities":["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]}
+{
+  "name": "Nexora AI — Autonomous Placement Agent",
+  "description": "Nexora AI helps students discover placement opportunities, verify eligibility, analyze skill gaps and create adaptive preparation plans using privacy-first AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
