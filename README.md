@@ -1,104 +1,94 @@
-# NEXORA AI — Autonomous Placement Intelligence Agent
+# Nexora AI — Autonomous Placement Agent
 
-> **Tagline:** *Your placement journey, simplified.*
->
-> Upgraded for the **Cosmicraft Labs AI Agent Hackathon 2026** into a **zero-key, local-first autonomous placement agent** with a calm, minimalist SaaS interface.
->
-> **No API keys. No paid subscriptions. No `.env` file. No mandatory backend or cloud database.**
+## Live Demo
+https://team-39-ideathon-2-0.vercel.app/
 
----
-
-## Quick Start
-
-```bash
-npm install
-npm run dev
-```
-
-Open `http://localhost:3000`. Everything works locally in your browser immediately.
-
-```bash
-npm run typecheck   # TypeScript compiler check
-npm test            # 20 Vitest unit tests
-npm run build       # Production static SPA build (dist/)
-```
+Open the live link directly in your browser — **no installation, no localhost server, no login, and no API keys required.**
 
 ---
 
-## What It Does Today (100% Local-First)
+## How to Use the Hosted Website
 
-1. **Input-First AI Agent Command Center (`AI Agent`)**
-   - Natural-language command bar with attachment upload and 3 focused quick actions (**Analyze Notice**, **Plan Preparation**, **Review Resume**).
-   - Real **Observe → Analyze → Plan → Execute → Evaluate → Replan** local orchestrator (`src/agents/localOrchestrator.ts`).
-   - Honest live intelligence mode indicator: `Local AI Ready`, `Downloading Local AI Model`, `Local AI Processing`, `Rule-Based Mode`, or `Offline Mode`.
-   - Progressive disclosure panels for **Notice Scanner & Demo**, **Calendar**, **Approvals**, and **Local AI & Memory**.
+1. Visit **https://team-39-ideathon-2-0.vercel.app/**.
+2. Click **Launch AI Agent** (or select **AI Agent** in the top bar).
+3. To try the full autonomous demo immediately:
+   - Click **Load demo profile** (loads sample student Aman: CSE, `7.8 CGPA`, `0` backlogs, `3 hrs/day`, `DSA 45%`, `DBMS 80%`, `OS 70%`, `Aptitude 60%`).
+   - Click **Load NovaTech Circular 1 (+5d)** → **Scan & Run** to extract requirements, verify eligibility, identify weak areas, build a 5-day plan, and schedule a reminder.
+   - Mark the first task complete, then click **Load Revised Circular 2 (Tomorrow)** → **Scan & Run** to see the **`5d → 1d` adaptive replan**, **`1 preserved · 1 deferred`**, and in-place reminder update.
+   - Scan Circular 2 again to confirm **Exact Duplicate Prevented**.
+4. You can also paste your own placement notice/email, upload a **PDF** (local PDF.js) or **screenshot** (local Tesseract.js OCR), explore **Opportunities**, drill 14-topic MCQs in **Practice**, check **Companies**, match your resume in **More → Resume & Prep**, and manage your **Local Calendar** (with `.ics` export) and **Progress**.
 
-2. **Optional On-Device Local AI (`@huggingface/transformers` Web Worker)**
-   - Lazy-loads quantized open-source instruction models on demand with **WebGPU** acceleration and **CPU (WASM)** fallback:
-     - `onnx-community/Qwen2.5-0.5B-Instruct` (~350 MB, desktop default)
-     - `HuggingFaceTB/SmolLM2-135M-Instruct` (~100 MB, mobile/ultra-light default)
-   - Runs inference inside a dedicated Web Worker (`src/workers/localAi.worker.ts`) and caches downloaded weights in the browser Cache API.
-   - Falls back cleanly to deterministic **Rule-Based Mode** if unsupported or offline.
+---
 
-3. **Free Local Document Processing**
-   - **PDF.js** (locally bundled `pdf.worker.min.mjs`) for PDF text extraction.
-   - **Tesseract.js** for screenshot/image OCR with progress updates.
-   - Structured deterministic extraction with exact source excerpts, `"Not specified"` for missing fields, exact duplicate detection, and revised-notice field diffing.
+## Browser-Based AI, Fallback & Actual Limitations
 
-4. **Centralized Deterministic Eligibility & 9-Status Application Tracking**
-   - Exact canonical branch-alias matching (fixed legacy `b === 'CSE'` and empty-branch bugs).
-   - CGPA, numeric `maxActiveBacklogs`, graduation-year evaluation, and `needs_verification` status when criteria are missing.
-   - 9 explicit application statuses (`Saved`, `Application Opened`, `Awaiting Confirmation`, `Applied`, `Assessment Scheduled`, `Interview`, `Selected`, `Rejected`, `Withdrawn`) with portal clicks recorded as `Application Opened` until explicitly confirmed by the student.
+- **Optional On-Device Local AI (`@huggingface/transformers`):** Open **Local AI & Memory** inside the AI Agent page and click **Load model** to download a quantized open-source instruction model directly into your browser (`Qwen2.5 0.5B Instruct`, ~350 MB for desktop; `SmolLM2 135M Instruct`, ~100 MB for mobile/ultra-light).
+- **Caching & Hardware Acceleration:** Model weights download once, are cached locally in the browser Cache API, run inside a Web Worker so the UI stays responsive, and use **WebGPU** when supported with automatic **CPU (WASM)** fallback.
+- **Honest Rule-Based Fallback:** Visitors do **not** have to download a model. Before loading a model — or on unsupported/offline devices — Nexora automatically runs **Rule-Based Mode**, where eligibility verification, notice parsing, duplicate/revision diffing, adaptive planning, resume keyword matching, rejection recovery, `.ics` export, and IndexedDB persistence all work deterministically at zero cost.
+- **Real Limitations:**
+  - The live site never calls paid cloud LLM APIs; optional `api/`, `server/`, and `supabase/schema.sql` files exist in the repo only as optional legacy/reference code and are **not used** by the hosted frontend.
+  - Browser notifications only fire while the app tab stays open (no background push server).
+  - First-time **Local AI** model download requires internet access and ~100–350 MB of browser cache storage.
+  - All student data is stored privately inside the visitor's own browser (**IndexedDB via Dexie.js** with safe migration from `localStorage`).
 
-5. **Adaptive Preparation, Resume Matching & Rejection Recovery**
-   - Study-hour-capped preparation plans prioritizing weak required topics, updated after every completed MCQ quiz.
-   - Deadline replanning (`5d → 1d` NovaTech demo) preserving completed tasks and deferring lower-priority items.
-   - Local resume matching (PDF.js/text, explicit consent gate, internal estimate disclaimer, non-fabricated bullet guidance, exportable approved changes).
-   - Evidence-based rejection recovery strictly separating confirmed feedback from possible explanations.
+---
 
-6. **Local Database, Calendar & Notifications**
-   - **IndexedDB via Dexie.js** (`src/db/nexoraDb.ts`) with safe one-time migration from existing `localStorage`.
-   - Interactive monthly **Local Calendar** (`LocalCalendarPanel.tsx`), RFC 5545 `.ics` export, **Browser Notification API** (active while the tab is open), and automatic overdue task/deadline detection on app open.
+## Key Features
+
+- **Minimalist SaaS Interface:** Clean `#F8F9FC` / `#FFFFFF` / `#6D4AFF` design system with Inter typography, slim navigation bar with **More** menu, input-first AI Agent Command Center, and progressive disclosure panels.
+- **Local Document Processing:** PDF text extraction (`pdfjs-dist` with locally bundled worker) and screenshot OCR (`tesseract.js`) executed entirely in-browser.
+- **Centralized Deterministic Eligibility Engine:** Exact canonical branch-alias matching, CGPA & `maxActiveBacklogs` boundaries, graduation-year check, and `Needs verification` for missing criteria (unit-tested in `src/utils/__tests__/core.test.ts`).
+- **9-Status Application Tracking:** `Saved`, `Application Opened`, `Awaiting Confirmation`, `Applied`, `Assessment Scheduled`, `Interview`, `Selected`, `Rejected`, `Withdrawn` — opening an external portal records `Application Opened` until explicitly confirmed by the student.
+- **Adaptive Preparation & Replanning:** Study-hour-capped daily plans, live skill updates after every MCQ quiz, and automatic replanning when deadlines shift.
+- **Local Calendar & Overdue Detection:** Interactive monthly calendar, RFC 5545 `.ics` export, Browser Notification API toggle, and automatic overdue alerts on open.
 
 ---
 
 ## Pre-Hackathon Work vs. Hackathon Additions
 
 ### Developed Before This Hackathon (Original Attribution Preserved)
-Original repository: [`jethalalmehta/team-39-ideathon-2.0`](https://github.com/jethalalmehta/team-39-ideathon-2.0) (Team 39, LLOYD Ideathon 2.0):
-- Initial React + TypeScript + Vite + Tailwind CSS project setup and navigation shell.
+Original repository: [`jethalalmehta/team-39-ideathon-2.0`](https://github.com/jethalalmehta/team-39-ideathon-2.0) (**Team 39, LLOYD Ideathon 2.0**):
+- Initial React + TypeScript + Vite + Tailwind CSS project setup and core routes.
 - Company directory, Opportunity feed/cards/modal, Onboarding modal, and Student profile modal.
 - 14-topic MCQ practice bank and Resume Grill drill engine.
 - Initial `ProgressPage`, `WhyThisCompany`, `TodaysPlacement`, and `localStorage` persistence.
 
-### Added / Upgraded During Cosmicraft Labs AI Agent Hackathon 2026
-- **Bug Fixes & Type Safety:** Fixed `b === 'CSE'` / empty-branch bugs in `src/utils/eligibility.ts`, upgraded application tracking to 9 statuses with `(company + role)` deduplication, replaced hardcoded streak/rejection-bar/gap defaults, and fixed 10 pre-existing TypeScript errors (`tsc --noEmit` now passes cleanly).
-- **Zero-Key Local AI & Document Stack:** Added `@huggingface/transformers` Web Worker, `pdfjs-dist` local worker extraction, `tesseract.js` OCR, and `dexie` IndexedDB storage with safe `localStorage` migration.
-- **Autonomous Local Agent & Features:** Built `localOrchestrator.ts`, `CommandCenter.tsx`, `OpportunityScanner.tsx`, `LocalCalendarPanel.tsx`, `ResumeIntelligencePanel.tsx`, `RejectionRecoveryPanel.tsx`, `noticeParser.ts`, `adaptivePlanner.ts`, `calendarIcs.ts`, `resumeAnalyzer.ts`, `rejectionAnalyzer.ts`, `notifications.ts`, and NovaTech Circular 1 → Circular 2 → Duplicate demo flow.
-- **Minimalist SaaS UI Redesign:** Restrained `#F8F9FC` / `#FFFFFF` / `#E8EAF0` / `#6D4AFF` palette, Inter typography, slim navbar with **More** menu, calm spacious hero, input-first Command Center, progressive disclosure panels, and fixed dropdown/modal stacking contexts.
-- **Testing & Optional Server Reference:** Added 20 Vitest unit tests (`src/utils/__tests__/core.test.ts`). Optional legacy `api/`, `server/`, and `supabase/schema.sql` files are retained from the earlier architecture pass but are **not required** for local execution or Vercel static deployment.
+### Added During Cosmicraft Labs AI Agent Hackathon 2026
+- Fixed `b === 'CSE'` / empty-branch bugs in `src/utils/eligibility.ts` and 10 pre-existing TypeScript errors (`tsc --noEmit` clean).
+- Upgraded application tracking to 9 statuses with `(company + role)` deduplication and explicit student confirmation.
+- Built zero-key local-first AI stack: `@huggingface/transformers` Web Worker, `pdfjs-dist`, `tesseract.js`, `dexie` IndexedDB storage, and `localOrchestrator.ts` (Observe → Analyze → Plan → Execute → Evaluate → Replan).
+- Built `CommandCenter.tsx`, `OpportunityScanner.tsx`, `LocalCalendarPanel.tsx`, `ResumeIntelligencePanel.tsx`, `RejectionRecoveryPanel.tsx`, and the NovaTech Circular 1 → Circular 2 → Duplicate demo.
+- Minimalist UI redesign with calm whitespace, input-first Command Center, progressive disclosure, and 20 passing Vitest unit tests.
 
 ---
 
-## Tech Stack
+## Deployment Configuration (Vercel)
 
-- **Frontend:** React 19, TypeScript, Vite 6, Tailwind CSS v4, Lucide React
-- **Local AI:** `@huggingface/transformers` v4 (Web Worker, WebGPU / WASM CPU fallback)
-- **Local Document Processing:** `pdfjs-dist` v6, `tesseract.js` v7
-- **Local Database:** `dexie` v4 (IndexedDB) + `localStorage` safe migration
-- **Validation & Testing:** Zod, Vitest v5
+- **Framework Preset:** Vite
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- **Production Branch:** `main`
+- **Environment Variables Required:** None
 
-## Deploy to Vercel (Zero Environment Variables)
+---
 
-1. Connect this repository/branch to Vercel.
-2. Build Command: `npm run build` · Output Directory: `dist`.
-3. `vercel.json` serves the static SPA — **no secret environment variables required**.
+## Local Development (Optional)
 
-## Limitations & Transparency
+You only need these steps if you want to modify the source code locally:
 
-- On-device LLM inference runs only after clicking **Load Local AI** and downloading quantized model weights (~100–350 MB, cached locally). Without a downloaded model, Nexora runs honestly in **Rule-Based Mode**.
-- Browser notifications fire only while the app tab is open (no background push server).
-- The `dist/` bundle includes the optional ONNX WASM runtime (`~26.8 MB` raw / `~6.7 MB` gzipped) for offline CPU fallback.
-- Automated verification covers TypeScript, 20 unit tests, production build, and live browser QA; live Hugging Face model weight downloads and real screenshot OCR accuracy should be spot-checked interactively in your target browser.
+```bash
+git clone https://github.com/jethalalmehta/team-39-ideathon-2.0.git
+cd team-39-ideathon-2.0
+npm ci
+npm run dev
+```
 
-See [`ARCHITECTURE.md`](./ARCHITECTURE.md), [`DEMO_SCRIPT.md`](./DEMO_SCRIPT.md), [`SETUP.md`](./SETUP.md), [`TESTING.md`](./TESTING.md), and [`HACKATHON_CHANGES.md`](./HACKATHON_CHANGES.md) for additional details.
+Useful verification commands:
+
+```bash
+npm run typecheck   # TypeScript compiler check
+npm test            # 20 Vitest unit tests
+npm run build       # Production static SPA build
+```
+
+For additional technical documentation, see [`ARCHITECTURE.md`](./ARCHITECTURE.md), [`DEMO_SCRIPT.md`](./DEMO_SCRIPT.md), [`TESTING.md`](./TESTING.md), and [`HACKATHON_CHANGES.md`](./HACKATHON_CHANGES.md).
